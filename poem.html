@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Наступна підказка</title>
+<style>
+:root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+body { min-height:100vh; margin:0; padding:24px; display:flex; justify-content:center; align-items:center; background:#08090d; color:#f5f5f7; text-align:center; box-sizing:border-box; }
+.card { max-width:460px; width:100%; padding:44px 25px; background:#171820; border:1px solid #343540; border-radius:24px; }
+.status { color:#54db99; font-size:13px; letter-spacing:2px; font-weight:bold; }
+h1 { font-size:27px; margin:22px 0; }
+.poem { margin:35px 0; line-height:2.1; font-size:17px; font-weight:600; white-space:pre-line; }
+.footer { color:#999baa; font-size:14px; }
+a { color:#54db99; }
+</style>
+</head>
+<body>
+<div class="card" id="content"></div>
+<script>
+const content = document.getElementById("content");
+const clue = sessionStorage.getItem("kinder_clue");
+if (clue) {
+  const status = document.createElement("div"); status.className = "status"; status.textContent = "● ДОСТУП ДОЗВОЛЕНО";
+  const title = document.createElement("h1"); title.textContent = "Наступна підказка";
+  const verse = document.createElement("div"); verse.className = "poem"; verse.textContent = clue;
+  const footer = document.createElement("p"); footer.className = "footer"; footer.textContent = "Шо не ясно?";
+  content.append(status, title, verse, footer);
+} else {
+  const title = document.createElement("h1"); title.textContent = "403 — ДОСТУП ЗАБОРОНЕНО";
+  const info = document.createElement("p"); info.textContent = "Спочатку прийми всі умови. Шо не ясно?";
+  const link = document.createElement("a"); link.href = "index.html"; link.textContent = "Повернутись";
+  content.append(title, info, link);
+}
+</script>
+</body>
+</html>

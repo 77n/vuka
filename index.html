@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apple Device Verification</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #08090d;
+  color: #f5f5f7;
+  padding: 32px 16px;
+}
+
+.container {
+  max-width: 580px;
+  margin: auto;
+}
+
+.logo {
+  text-align: center;
+  font-size: 42px;
+  margin-bottom: 22px;
+}
+
+.card {
+  background: #16171e;
+  border: 1px solid #30313c;
+  border-radius: 24px;
+  padding: 28px 22px;
+}
+
+h1 {
+  font-size: 27px;
+  letter-spacing: -0.7px;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #a5a5b4;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.status {
+  text-align: center;
+  font-size: 13px;
+  margin-bottom: 20px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+
+.red { color: #ff646b; }
+.green { color: #54db99; }
+
+.error {
+  text-align: center;
+  border: 1px solid #602d37;
+  background: #29171e;
+  border-radius: 16px;
+  padding: 22px;
+  margin-top: 25px;
+}
+
+.error h2 {
+  font-size: 25px;
+  color: #ff646b;
+}
+
+.error p {
+  line-height: 1.7;
+}
+
+.terms {
+  margin-top: 28px;
+}
+
+.term {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-bottom: 1px solid #30313c;
+  padding: 17px 0;
+  cursor: pointer;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.term:last-child {
+  border-bottom: none;
+}
+
+.term input {
+  width: 22px;
+  height: 22px;
+  accent-color: #54db99;
+  flex-shrink: 0;
+  margin-top: 1px;
+  cursor: pointer;
+}
+
+.term span {
+  flex: 1;
+}
+
+button {
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: 700;
+  background: #54db99;
+  color: #08170f;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.verify-box {
+  margin-top: 28px;
+}
+
+.result {
+  display: none;
+  margin-top: 20px;
+  padding: 20px;
+  background: #29171e;
+  border: 1px solid #76333d;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.result h2 {
+  color: #ff646b;
+  font-size: 21px;
+  margin-top: 0;
+}
+
+.result p {
+  color: #d4b9bf;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.footer {
+  margin-top: 26px;
+  text-align: center;
+  color: #747582;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="other" class="card hidden">
+    <div class="status red">● DEVICE NOT SUPPORTED</div>
+    <h1>403 — ПРИСТРІЙ НЕ ПІДТРИМУЄТЬСЯ</h1>
+    <div class="error">
+      <h2>ACCESS DENIED</h2>
+      <p>Ваш пристрій не відповідає мінімальним вимогам адекватності.</p>
+      <p>Для продовження відкрийте цю сторінку з нормального телефону.</p>
+      <strong>Шо не ясно?</strong>
+    </div>
+    <p class="footer">Помилка 403: недостатній рівень поваги до себе.</p>
+  </div>
+  <div id="iphone" class="card hidden">
+    <div class="status green">● DEVICE VERIFIED</div>
+    <p class="subtitle">Вітаємо! Ваш пристрій пройшов перевірку на адекватність.<br><br>Для продовження необхідно коректно заповнити користувацьку угоду.<br><br>Уважно ознайомтесь із кожним пунктом.</p>
+    <div class="terms" id="terms"></div>
+    <div class="verify-box">
+      <button type="button" id="continueBtn">ПРОДОВЖИТИ →</button>
+      <div class="result" id="errorResult" role="alert">
+        <h2>ВЕРИФІКАЦІЮ НЕ ПРОЙДЕНО</h2>
+        <p>У вашому документі виявлено невідповідності.</p>
+        <p>Які саме? А ти думай.</p>
+        <strong>Шо не ясно?</strong>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// Тексти умов можна змінювати, але тоді потрібно повторно зашифрувати підказку,
+// якщо змінилися кількість або порядок пунктів чи правила перевірки.
+const terms = [
+  "Підтверджую, що зараз тримаю в руках нормальний телефон.",
+  "Підтверджую, що цей iPhone не мій і я його в когось випросила.",
+  "Підтверджую, що наступний пункт необхідно залишити без галочки.",
+  "Підтверджую, що придбала Google Pixel, перебуваючи при здоровому глузді, тверезій пам'яті та повністю усвідомлюючи наслідки своїх дій.",
+  "Усвідомлюю, що наявність у мене дорогого НЕ Apple смартфона (а не iPhone, як у всіх нормальних людей) не робить мене кращою за інших.",
+  "Стверджую, що якби могла повернутися в минуле, я б знову купила Google Pixel.",
+  "Підтверджую, що Google Pixel — це свідомий вибір, а не наслідок фінансових труднощів.",
+  "Погоджуюсь, що бажання бути «не такою, як усі» — це теж спосіб бути як усі.",
+  "Підтверджую, що Google Pixel — це тимчасовий етап мого особистісного розвитку.",
+  "З гордістю рекомендую Google Pixel друзям, родичам та іншим людям, яким не бажаю нічого поганого.",
+  "Визнаю, що аргумент «зате в мене USB-C» не працює з 2023 року.",
+  "Підтверджую, що можу назвати хоча б три об'єктивні причини купити Pixel замість iPhone, не використовуючи слова «камера», «Android» та «не як у всіх».",
+  "Справді вважаю, що мій Google Pixel викликає в оточуючих захоплення, а не співчуття.",
+  "Підтверджую, що мені ніколи не було соромно діставати Google Pixel у присутності власників iPhone.",
+  "Підтверджую, що попередній пункт було позначено помилково.",
+  "Підтверджую, що жодного разу в житті не надсилала нічого через AirDrop і живу з цим.",
+  "Визнаю, що спільний буфер обміну між iPhone і MacBook — це надзвичайно удобна фіча, про яку я можу лише мріяти.",
+  "Підтверджую, що не потребую психологічної підтримки у зв'язку з використанням Google Pixel.",
+  "Надаю згоду на використання мого Google Pixel як еталонного зразка під час досліджень сумнівних життєвих рішень.",
+  "Підтверджую, що ознайомилась із цим документом за власною ініціативою та отримую задоволення від процесу.",
+  "Усвідомлюю, що весь цей документ є дискримінацією за ознакою моделі смартфону, і добровільно з цим погоджуюсь.",
+  "Підтверджую, що уважно прочитала кожен пункт, а не просто тицяла галочки підряд.",
+  "Підтверджую, що прочитала попередній пункт.",
+  "Я не читала попередній пункт, але все одно погоджуюсь.",
+  "Підтверджую, що всі галочки в цьому документі мають бути встановлені.",
+  "Підтверджую, що ця галочка нічого не означає.",
+  "Усвідомлюю, що залишення цього пункту без галочки автоматично свідчить про мою незгоду з умовами.",
+  "Власник iPhone підтверджує, що надав пристрій добровільно і не під тиском.",
+  "Власник iPhone не несе відповідальності за емоційний стан учасниці після проходження цього документа.",
+  "Погоджуюсь пройти цей квест повторно, якщо організатору здасться, що я недостатньо страждала.",
+  "Підтверджую, що ці пункти написала психічно здорова людина.",
+  "Відмовляюсь від права вимовляти фразу «Шо не ясно?» протягом наступних 12 місяців.",
+  "Я прочитала всі умови, повністю з ними згодна і взагалі вже хочу наступне яйце. Шо не ясно?"
+];
+
+// Позиції нейтральних пунктів (відлік з 0). Їхній стан не впливає на результат.
+const freePositions = [5, 8, 11, 13, 14, 15, 17, 25];
+
+// Зашифрована підказка. Відкритого тексту і правильних відповідей тут немає.
+const saltB64 = "b0f9ZiWybZCQ13anZt39SA==";
+const ivB64 = "h1CWzvQCAOCgZ4mn";
+const encryptedB64 = "L1+ltPyzvY9C9cuK3Pw+/dcSd+yXzlcSTF3uEy1645Ux6TklGsEpLKC0gePtM4AEloWM/8rSMq/E14v2N/RR5YNo9lfO/jNdTh9Y3qRH1dOMYTWyXreyr1TrNP5EBcevajdAuVnif6rj5gneTgU0Z32FMqcifdzxChQidH+Epkz+U1jWdVeZCVVGoWLPOFUqIHOt6lZMBmi5EYeeH/VOd+s4hZ9jOCeZhOD/JguGvTlPfHEIKfEozmp0JQ==";
+const kdfIterations = 350000;
+
+function decodeBase64(input) {
+  return Uint8Array.from(atob(input), char => char.charCodeAt(0));
+}
+
+async function revealClue(answer) {
+  const keyInput = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(answer), "PBKDF2", false, ["deriveKey"]
+  );
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: decodeBase64(saltB64), iterations: kdfIterations, hash: "SHA-256" },
+    keyInput, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+  );
+  const decrypted = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: decodeBase64(ivB64) }, key, decodeBase64(encryptedB64)
+  );
+  return new TextDecoder().decode(decrypted);
+}
+
+const isIPhone = /iPhone/i.test(navigator.userAgent);
+if (!isIPhone) {
+  document.getElementById("other").classList.remove("hidden");
+} else {
+  document.getElementById("iphone").classList.remove("hidden");
+  const list = document.getElementById("terms");
+  const btn = document.getElementById("continueBtn");
+  const errorBox = document.getElementById("errorResult");
+
+  terms.forEach(text => {
+    const label = document.createElement("label");
+    label.className = "term";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    const span = document.createElement("span");
+    span.textContent = text;
+    label.append(checkbox, span);
+    list.append(label);
+  });
+
+  list.addEventListener("change", () => { errorBox.style.display = "none"; });
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    const originalLabel = btn.textContent;
+    btn.textContent = "ПЕРЕВІРКА...";
+
+    const free = new Set(freePositions);
+    const answer = Array.from(list.querySelectorAll('input[type="checkbox"]'))
+      .map((checkbox, i) => free.has(i) ? "x" : checkbox.checked ? "1" : "0")
+      .join("");
+
+    try {
+      const clue = await revealClue(answer);
+      sessionStorage.setItem("kinder_clue", clue);
+      window.location.assign("poem.html");
+    } catch (err) {
+      // Не розкриваємо ані кількість, ані позиції неправильних відповідей.
+      errorBox.style.display = "block";
+      errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    }
+  });
+}
+</script>
+</body>
+</html>
